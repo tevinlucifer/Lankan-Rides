@@ -4,11 +4,10 @@ Multi-page frontend built with Nuxt 4, Vue 3, TypeScript, and Tailwind CSS 4. Bo
 
 ## Open and run
 
-Start the back-office API in one PowerShell terminal:
+Start the back-office API on port 4000 in one PowerShell terminal:
 
 ```powershell
 Set-Location 'D:\Projects\fast-travel-backoffice'
-$env:PORT = '5000'
 npm start
 ```
 
@@ -21,9 +20,11 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:3000/booking`. The frontend sends bookings to `http://localhost:5000/api/bookings`; the back-office API stores them in its configured database. The back-office server's default CORS allowlist already includes `http://localhost:3000`. If `ALLOWED_ORIGINS` is set in the back-office `.env`, make sure it also includes that origin.
+Open `http://localhost:3000/booking`. Port 3000 is the frontend; it sends bookings to the back-office API at `http://localhost:4000/api/bookings`. The back-office server's default CORS allowlist already includes `http://localhost:3000`. If `ALLOWED_ORIGINS` is set in the back-office `.env`, make sure it also includes that origin.
 
 The website repository also has a separate `backend` folder. Do not start that backend for this integration; it stores bookings separately from the back-office.
+
+The website reads its pricing, brand/contact details, booking-field requirements, and enabled vehicle categories from the back-office's public `/api/public-config` endpoint. Disabled categories are hidden from both the homepage vehicle cards and booking form; the back-office's `KDH` category is displayed as a van. The flight number, nationality, and traveler-count controls appear in the booking form only when their matching back-office switches are enabled. Refresh the website after saving settings. For a deployed website, set `NUXT_PUBLIC_API_BASE` to the public back-office server URL (not `localhost`) and allow the website's origin in the back-office `ALLOWED_ORIGINS`.
 
 ## Pages
 
