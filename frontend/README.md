@@ -24,7 +24,7 @@ Open `http://localhost:3000/booking`. Port 3000 is the frontend; it sends bookin
 
 The website repository also has a separate `backend` folder. Do not start that backend for this integration; it stores bookings separately from the back-office.
 
-The website reads its pricing, brand/contact details, booking-field requirements, and enabled vehicle categories from the back-office's public `/api/public-config` endpoint. Disabled categories are hidden from both the homepage vehicle cards and booking form; the back-office's `KDH` category is displayed as a van. The flight number, nationality, and traveler-count controls appear in the booking form only when their matching back-office switches are enabled. Refresh the website after saving settings. For a deployed website, set `NUXT_PUBLIC_API_BASE` to the public back-office server URL (not `localhost`) and allow the website's origin in the back-office `ALLOWED_ORIGINS`.
+The website reads its pricing, brand/contact details, booking-field requirements, and enabled vehicle categories from the back-office's public `/api/public-config` endpoint. Disabled categories are hidden from both the homepage vehicle cards and booking form; the back-office's `KDH` category is displayed as a van. The flight number, nationality, and traveler-count controls appear in the booking form only when their matching back-office switches are enabled. An open website tab checks for updated settings every 10 seconds while visible, and refreshes immediately when it becomes visible or focused. For a deployed website, set `NUXT_PUBLIC_API_BASE` to the public back-office server URL (not `localhost`) and allow the website's origin in the back-office `ALLOWED_ORIGINS`.
 
 ## Pages
 
