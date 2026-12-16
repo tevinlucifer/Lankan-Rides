@@ -93,8 +93,9 @@ if (!destination.value) {
             class="
               relative h-[300px] min-h-0 overflow-hidden rounded-3xl bg-[#20231f]
               sm:h-[420px]
-              md:col-span-8 md:row-span-2 md:h-full
+              md:row-span-2 md:h-full
             "
+            :class="destination.gallery.length === 1 ? 'md:col-span-12' : 'md:col-span-8'"
           >
             <img
               :src="publicAsset(destination.gallery[0])"
@@ -105,6 +106,7 @@ if (!destination.value) {
 
           <!-- Top Right Sample Image -->
           <div
+            v-if="destination.gallery[1]"
             class="
               relative h-[220px] min-h-0 overflow-hidden rounded-3xl bg-[#20231f]
               md:col-span-4 md:row-span-1 md:h-full
@@ -119,6 +121,7 @@ if (!destination.value) {
 
           <!-- Bottom Right Sample Image -->
           <div
+            v-if="destination.gallery[2]"
             class="
               relative h-[220px] min-h-0 overflow-hidden rounded-3xl bg-[#20231f]
               md:col-span-4 md:row-span-1 md:h-full

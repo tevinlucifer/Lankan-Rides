@@ -4,7 +4,7 @@ export interface DestinationItem {
   eyebrow: string
   caption: string
   image: string
-  gallery: [string, string, string]
+  gallery: [string, string?, string?]
   region: string
   rating: string
   overview: string
@@ -173,7 +173,41 @@ export const destinationsData: DestinationItem[] = [
       distance: '~155 km',
     },
   },
-  // 5. Sigiriya
+  // 5. Hiriketiya
+  {
+    slug: 'hiriketiya',
+    name: 'Hiriketiya',
+    eyebrow: 'Southern Coast',
+    caption: 'A palm-fringed bay with relaxed beach and surf vibes.',
+    image: '/Hiriketiya.png',
+    gallery: ['/Hiriketiya.png'],
+    region: 'Matara District, Southern Province',
+    rating: '4.8',
+    overview:
+      'Near Dikwella on Sri Lanka’s southern coast, Hiriketiya is a small, curved bay known for its beach, surf, and laid-back atmosphere. A private ride makes it easy to pair a visit with other stops along the southern coast.',
+    moreOverview:
+      'Spend the day by the bay, enjoy the local cafés, or explore nearby beaches and towns at your own pace.',
+    activities: [
+      { name: 'Hiriketiya Bay', tag: 'Beach' },
+      { name: 'Surfing', tag: 'Water Sports' },
+      { name: 'Beachside Cafés', tag: 'Dining' },
+      { name: 'Dikwella Town', tag: 'Local Culture' },
+    ],
+    destinationInfo: {
+      timeFromAirport: 'From Airport (CMB) : 3.5 – 4 hrs',
+      timeFromColombo: 'From Colombo City : 3.5 hrs',
+      weather: 'Weather : Warm & tropical (25°C – 32°C)',
+      bestSeason: 'Best Time : Nov – Apr',
+      idealStay: 'Coastline : Southern Indian Ocean',
+    },
+    tripDetails: {
+      route: 'Colombo / CMB  →  Hiriketiya',
+      recommendedStay: '1 – 2 Days, Beach Escape',
+      vehicleType: 'Saloon, Sedan, or SUV',
+      distance: '~190 km',
+    },
+  },
+  // 6. Sigiriya
   {
     slug: 'sigiriya',
     name: 'Sigiriya',
@@ -207,7 +241,7 @@ export const destinationsData: DestinationItem[] = [
       distance: '~170 km',
     },
   },
-  // 6. Nuwara Eliya
+  // 7. Nuwara Eliya
   {
     slug: 'nuwara-eliya',
     name: 'Nuwara Eliya',
@@ -241,7 +275,7 @@ export const destinationsData: DestinationItem[] = [
       distance: '~160 km',
     },
   },
-  // 7. Yala National Park
+  // 8. Yala National Park
   {
     slug: 'yala',
     name: 'Yala National Park',
@@ -274,7 +308,7 @@ export const destinationsData: DestinationItem[] = [
       distance: '~250 km',
     },
   },
-  // 8. Colombo
+  // 9. Colombo
   {
     slug: 'colombo',
     name: 'Colombo',
@@ -308,7 +342,7 @@ export const destinationsData: DestinationItem[] = [
       distance: '~35 km',
     },
   },
-  // 9. Arugam Bay
+  // 10. Arugam Bay
   {
     slug: 'arugam-bay',
     name: 'Arugam Bay',
@@ -341,7 +375,7 @@ export const destinationsData: DestinationItem[] = [
       distance: '~320 km',
     },
   },
-  // 10. Adam’s Peak
+  // 11. Adam’s Peak
   {
     slug: 'adams-peak',
     name: 'Adam’s Peak',
@@ -374,7 +408,7 @@ export const destinationsData: DestinationItem[] = [
       distance: '~140 km',
     },
   },
-  // 11. Trincomalee
+  // 12. Trincomalee
   {
     slug: 'trincomalee',
     name: 'Trincomalee',
@@ -407,7 +441,7 @@ export const destinationsData: DestinationItem[] = [
       distance: '~260 km',
     },
   },
-  // 12. Udawalawe
+  // 13. Udawalawe
   {
     slug: 'udawalawe',
     name: 'Udawalawe',
@@ -440,7 +474,7 @@ export const destinationsData: DestinationItem[] = [
       distance: '~160 km',
     },
   },
-  // 13. Tangalle
+  // 14. Tangalle
   {
     slug: 'tangalle',
     name: 'Tangalle',
@@ -473,7 +507,7 @@ export const destinationsData: DestinationItem[] = [
       distance: '~195 km',
     },
   },
-  // 14. Bentota
+  // 15. Bentota
   {
     slug: 'bentota',
     name: 'Bentota',
