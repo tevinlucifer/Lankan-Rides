@@ -1,35 +1,9 @@
-import { onMounted } from 'vue'
-
 interface PublicConfigResponse {
   success: boolean
   settings?: Partial<PublicWebsiteSettings>
 }
 
 type VehicleCategory = 'Sedan' | 'SUV' | 'KDH' | 'Hatchback'
-
-const PUBLIC_SETTINGS_REFRESH_INTERVAL = 10_000
-let publicSettingsRefreshTimer: number | undefined
-let refreshPublicSettings: (() => Promise<void>) | undefined
-let isRefreshingPublicSettings = false
-
-function refreshVisiblePublicSettings() {
-  if (
-    document.visibilityState !== 'visible'
-    || !refreshPublicSettings
-    || isRefreshingPublicSettings
-  ) {
-    return
-  }
-
-  isRefreshingPublicSettings = true
-  void refreshPublicSettings()
-    .catch((error: unknown) => {
-      console.error('Unable to refresh public website settings.', error)
-    })
-    .finally(() => {
-      isRefreshingPublicSettings = false
-    })
-}
 
 export interface PublicWebsiteSettings {
   companyName: string
@@ -90,19 +64,6 @@ export async function usePublicSettings() {
       default: () => ({ success: false }),
     },
   )
-
-  onMounted(() => {
-    refreshPublicSettings = () => refresh({ dedupe: 'defer' })
-    if (publicSettingsRefreshTimer !== undefined) return
-
-    publicSettingsRefreshTimer = window.setInterval(
-      refreshVisiblePublicSettings,
-      PUBLIC_SETTINGS_REFRESH_INTERVAL,
-    )
-    window.addEventListener('focus', refreshVisiblePublicSettings)
-    document.addEventListener('visibilitychange', refreshVisiblePublicSettings)
-    refreshVisiblePublicSettings()
-  })
 
   const settings = computed<PublicWebsiteSettings>(() => {
     const remoteSettings = data.value?.success ? data.value.settings : undefined

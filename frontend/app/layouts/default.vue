@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-const { settings: websiteSettings } = await usePublicSettings()
+const { settings: websiteSettings, refresh: refreshWebsiteSettings } = await usePublicSettings()
 const isScrollingUp = ref(false)
 const isMobileMenuOpen = ref(false)
 const route = useRoute()
@@ -152,6 +152,21 @@ const ctaCards: CtaRideCard[] = [
 
 const activeCtaIndex = ref(0)
 let ctaInterval: ReturnType<typeof setInterval> | null = null
+let settingsInterval: ReturnType<typeof setInterval> | null = null
+let isRefreshingSettings = false
+
+async function refreshSettingsWhenVisible() {
+  if (document.visibilityState !== 'visible' || isRefreshingSettings) return
+
+  isRefreshingSettings = true
+  try {
+    await refreshWebsiteSettings({ dedupe: 'defer' })
+  } catch (error) {
+    console.error('Unable to refresh public website settings.', error)
+  } finally {
+    isRefreshingSettings = false
+  }
+}
 
 function getCardPosition(index: number) {
   const total = ctaCards.length
@@ -185,16 +200,25 @@ onMounted(() => {
   generateRoundedFavicon()
   previousScrollY = window.scrollY
   window.addEventListener('scroll', handleScroll, { passive: true })
+  window.addEventListener('focus', refreshSettingsWhenVisible)
+  document.addEventListener('visibilitychange', refreshSettingsWhenVisible)
 
   ctaInterval = setInterval(() => {
     activeCtaIndex.value = (activeCtaIndex.value + 1) % ctaCards.length
   }, 3000)
+  settingsInterval = setInterval(refreshSettingsWhenVisible, 10_000)
+  refreshSettingsWhenVisible()
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', handleScroll)
+  window.removeEventListener('focus', refreshSettingsWhenVisible)
+  document.removeEventListener('visibilitychange', refreshSettingsWhenVisible)
   if (ctaInterval !== null) {
     clearInterval(ctaInterval)
+  }
+  if (settingsInterval !== null) {
+    clearInterval(settingsInterval)
   }
 })
 
