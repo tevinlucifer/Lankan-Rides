@@ -1,7 +1,18 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 
+const { settings: websiteSettings, unavailable: settingsUnavailable } = await usePublicSettings()
 const { app } = useRuntimeConfig()
+
+const vehicleOptions = [
+  { value: 'Sedan', label: 'Sedan (Long-Distance Comfort)' },
+  { value: 'SUV', label: 'SUV (Island & Hill Country Tour)' },
+  { value: 'Hatchback', label: 'Hatchback (City & Coastal Hopper)' },
+  { value: 'KDH', label: 'Van (KDH City & Airport Transfer)' },
+] as const
+const availableVehicleOptions = computed(() =>
+  vehicleOptions.filter(vehicle => websiteSettings.value.categories[vehicle.value]),
+)
 
 function publicAsset(path: string) {
   return `${app.baseURL}${path.replace(/^\/+/, '')}`
@@ -18,6 +29,8 @@ const form = reactive({
   name: '',
   email: '',
   phone: '',
+  flight: '',
+  nationality: '',
   notes: '',
 })
 
@@ -96,13 +109,15 @@ async function submitBooking() {
         dropoff: form.dropoff,
         date: form.startDate,
         endDate: form.endDate,
-        passengers: `${form.adults} ${form.adults === 1 ? 'adult' : 'adults'}, ${form.kids} ${form.kids === 1 ? 'child' : 'children'}`,
         vehicle: form.vehicle,
         type: form.vehicle,
         service: form.vehicle,
         name: form.name,
         email: form.email,
         phone: form.phone,
+        ...(websiteSettings.value.flightRequired ? { flight: form.flight } : {}),
+        ...(websiteSettings.value.nationalityRequired ? { nationality: form.nationality } : {}),
+        ...(websiteSettings.value.passengerFieldRequired ? { passengers: form.adults + form.kids } : {}),
         requests: form.notes,
       },
     })
@@ -200,6 +215,9 @@ async function submitBooking() {
           "
           @submit.prevent="submitBooking"
         >
+          <p v-if="settingsUnavailable" class="mb-5 text-sm text-amber-800" role="status">
+            Booking settings could not be loaded. Refresh the page before submitting your request.
+          </p>
           <div class="grid gap-5 sm:grid-cols-2">
             <!-- Name -->
             <label class="block text-xs font-medium text-[#3b3e3a]">
@@ -242,7 +260,39 @@ async function submitBooking() {
                 type="tel"
                 required
                 autocomplete="tel"
-                placeholder="+94 77 123 4567"
+                :placeholder="websiteSettings.whatsappNumber"
+                class="
+                  mt-2 w-full rounded-xl bg-[#f1f1ef] px-4 py-3.5 text-sm
+                  font-normal text-[#20231f] placeholder-[#9a9d98] outline-none
+                  transition focus:ring-2 focus:ring-[#f97316]
+                "
+              />
+            </label>
+
+            <!-- Flight Number -->
+            <label v-if="websiteSettings.flightRequired" class="block text-xs font-medium text-[#3b3e3a]">
+              Flight Number
+              <input
+                v-model="form.flight"
+                required
+                autocomplete="off"
+                placeholder="Your flight number"
+                class="
+                  mt-2 w-full rounded-xl bg-[#f1f1ef] px-4 py-3.5 text-sm
+                  font-normal text-[#20231f] placeholder-[#9a9d98] outline-none
+                  transition focus:ring-2 focus:ring-[#f97316]
+                "
+              />
+            </label>
+
+            <!-- Nationality -->
+            <label v-if="websiteSettings.nationalityRequired" class="block text-xs font-medium text-[#3b3e3a]">
+              Nationality
+              <input
+                v-model="form.nationality"
+                required
+                autocomplete="country-name"
+                placeholder="Your nationality"
                 class="
                   mt-2 w-full rounded-xl bg-[#f1f1ef] px-4 py-3.5 text-sm
                   font-normal text-[#20231f] placeholder-[#9a9d98] outline-none
@@ -265,11 +315,17 @@ async function submitBooking() {
                   "
                 >
                   <option value="" disabled>Choose your ride...</option>
-                  <option value="KDH">KDH (City & Airport Transfer)</option>
-                  <option value="SUV">SUV (Island & Hill Country Tour)</option>
-                  <option value="Sedan">Sedan (Long-Distance Comfort)</option>
-                  <option value="Hatchback">Hatchback(Long-Distance Comfort)</option>
+                  <option
+                    v-for="vehicle in availableVehicleOptions"
+                    :key="vehicle.value"
+                    :value="vehicle.value"
+                  >
+                    {{ vehicle.label }}
+                  </option>
                 </select>
+                <p v-if="!availableVehicleOptions.length" class="mt-2 text-sm text-amber-800" role="status">
+                  No ride categories are currently available. Please contact us.
+                </p>
                 <span
                   class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#6b6d68]"
                   aria-hidden="true"
@@ -413,7 +469,7 @@ async function submitBooking() {
             </label>
 
             <!-- Number of Travelers -->
-            <div class="sm:col-span-2">
+            <div v-if="websiteSettings.passengerFieldRequired" class="sm:col-span-2">
               <span class="block text-xs font-medium text-[#3b3e3a]">Number of Travelers</span>
               <div class="mt-2 grid gap-4 sm:grid-cols-2">
                 <label class="block text-xs font-medium text-[#3b3e3a]">
@@ -551,7 +607,7 @@ async function submitBooking() {
       </div>
 
       <!-- 3 Contact Info Columns -->
-      <div class="mt-20 grid gap-10 text-center sm:grid-cols-3">
+      <div class="mt-20 grid gap-10 text-center sm:grid-cols-2 lg:grid-cols-4">
         <div class="flex flex-col items-center">
           <div
             class="
@@ -580,8 +636,8 @@ async function submitBooking() {
             Call & WhatsApp
           </h2>
           <p class="mt-2 text-xs leading-6 text-[#6b6d68]">
-            +94 11 234 5678<br />
-            +94 77 123 4567
+            {{ websiteSettings.contactPhone }}<br />
+            {{ websiteSettings.whatsappNumber }}
           </p>
         </div>
 
@@ -610,7 +666,7 @@ async function submitBooking() {
             Working Hours
           </h2>
           <p class="mt-2 text-xs leading-6 text-[#6b6d68]">
-            24/7
+            {{ websiteSettings.workingHours }}
           </p>
         </div>
 
@@ -639,8 +695,28 @@ async function submitBooking() {
             Write to Us
           </h2>
           <p class="mt-2 text-xs leading-6 text-[#6b6d68]">
-            hello@lankanrides.lk<br />
-            bookings@lankanrides.lk
+            {{ websiteSettings.bookingEmail }}
+          </p>
+        </div>
+
+        <div v-if="websiteSettings.physicalAddress" class="flex flex-col items-center">
+          <div class="flex size-12 items-center justify-center rounded-full bg-[#f7f7f5] text-[#20231f]">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="size-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="1.7"
+              aria-hidden="true"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+              <circle cx="12" cy="10" r="2.5" />
+            </svg>
+          </div>
+          <h2 class="mt-4 text-base font-semibold text-[#20231f]">Address</h2>
+          <p class="mt-2 text-xs leading-6 text-[#6b6d68]">
+            {{ websiteSettings.physicalAddress }}
           </p>
         </div>
       </div>

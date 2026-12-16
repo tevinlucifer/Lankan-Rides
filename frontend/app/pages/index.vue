@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const { settings: pricing, unavailable: pricingUnavailable } = await usePublicSettings()
+
 const destinations = [
   {
     name: 'Ella',
@@ -31,6 +33,7 @@ const vehicles = [
   {
     name: 'Sedan',
     subtitle: 'Long Distance Comfort',
+    rateKey: 'rateSedan',
     type: 'Sedan',
     fuel: 'Petrol',
     transmission: 'Automatic',
@@ -44,6 +47,7 @@ const vehicles = [
   {
     name: 'SUV',
     subtitle: 'Island Explorer (Prado style)',
+    rateKey: 'rateSUV',
     type: 'SUV',
     fuel: 'Diesel / Petrol',
     transmission: 'Automatic',
@@ -57,6 +61,7 @@ const vehicles = [
   {
     name: 'Hatchback',
     subtitle: 'City & Coastal Hopper',
+    rateKey: 'rateHatch',
     type: 'Hatchback',
     fuel: 'Petrol / Hybrid',
     transmission: 'Automatic',
@@ -70,7 +75,8 @@ const vehicles = [
   {
     name: 'Van',
     subtitle: 'Group & Family Travel (KDH)',
-    type: 'Van',
+    rateKey: 'rateKDH',
+    type: 'KDH',
     fuel: 'Diesel',
     transmission: 'Automatic',
     class: 'Spacious',
@@ -80,7 +86,7 @@ const vehicles = [
     image: '/Van.webp',
     description: 'High-roof comfort with ample luggage space for family tours and groups.',
   },
-]
+] as const
 
 const { app } = useRuntimeConfig()
 
@@ -119,12 +125,11 @@ function publicAsset(path: string) {
         </p>
 
         <h1 class="mt-4 text-3xl font-semibold leading-tight sm:text-4xl md:text-5xl">
-          Discover Sri Lanka,
-          <span class="text-[#f97316]">one ride at a time.</span>
+          {{ pricing.heroTitle }}
         </h1>
 
         <p class="mx-auto mt-4 max-w-xl text-sm leading-6 text-white/85 sm:text-base md:text-lg">
-          From airport pickups to island tours, explore Sri Lanka with a trusted local driver.
+          {{ pricing.heroDescription }}
         </p>
 
         <div class="mt-6 flex flex-wrap justify-center gap-4">
@@ -149,6 +154,9 @@ function publicAsset(path: string) {
   <!-- Our vehicles -->
   <section class="bg-white px-6 pt-10 pb-16 text-[#20231f] md:px-10 md:pt-12 md:pb-20">
     <div class="mx-auto max-w-7xl">
+      <p v-if="pricingUnavailable" role="status" class="mb-4 text-center text-sm text-amber-800">
+        Live prices could not be loaded. Default prices are shown.
+      </p>
       <div class="mx-auto max-w-2xl text-center">
         <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#bd6b28]">
           Find your perfect ride
@@ -164,12 +172,19 @@ function publicAsset(path: string) {
         </p>
       </div>
 
+      <p
+        v-if="!vehicles.some(vehicle => pricing.categories[vehicle.type])"
+        class="mt-8 text-center text-sm text-[#6b6d68]"
+      >
+        No vehicle categories are currently available.
+      </p>
+
       <!-- Vehicle Cards Grid -->
-      <div class="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+      <div v-else class="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         <article
-          v-for="vehicle in vehicles"
+          v-for="vehicle in vehicles.filter(vehicle => pricing.categories[vehicle.type])"
           :key="vehicle.name"
-          class="group row-span-4 grid grid-rows-subgrid gap-y-2.5 overflow-hidden rounded-3xl border border-[#eceae4] bg-white px-6 pt-5 pb-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+          class="group row-span-5 grid min-h-[420px] grid-rows-subgrid gap-y-2.5 overflow-hidden rounded-3xl border border-[#eceae4] bg-white px-6 pt-5 pb-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl"
         >
           <!-- Row 1: Top Name/Subtitle & Rating -->
           <div class="flex items-start justify-between gap-3">
@@ -198,12 +213,17 @@ function publicAsset(path: string) {
             />
           </div>
 
-          <!-- Row 3: Description -->
+          <!-- Row 3: Per-kilometer pricing -->
+          <p class="text-sm font-semibold text-[#20231f]">
+            {{ pricing.currency }} {{ pricing[vehicle.rateKey] }} <span class="font-normal text-[#6b6d68]">/ km</span>
+          </p>
+
+          <!-- Row 4: Description -->
           <p class="text-xs leading-5 text-[#6b6d68]">
             {{ vehicle.description }}
           </p>
 
-          <!-- Row 4: Action Button -->
+          <!-- Row 5: Action Button -->
           <div class="pt-1">
             <NuxtLink
               to="/booking"

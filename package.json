@@ -2,6 +2,9 @@
   "name": "lankan-rides",
   "version": "1.0.0",
   "description": "Lankan Rides - Private Island Tours & Car Rental in Sri Lanka",
+  "workspaces": [
+    "frontend"
+  ],
   "scripts": {
     "dev": "npm --prefix frontend run dev",
     "dev:backend": "node backend/server.js",
