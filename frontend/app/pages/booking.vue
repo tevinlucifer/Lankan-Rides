@@ -28,7 +28,7 @@ const form = reactive({
   vehicle: '',
   name: '',
   email: '',
-  phone: '',
+  phone: '+94 ',
   flight: '',
   nationality: '',
   notes: '',
@@ -260,13 +260,16 @@ async function submitBooking() {
                 type="tel"
                 required
                 autocomplete="tel"
-                :placeholder="websiteSettings.whatsappNumber"
+                placeholder="+94 77 123 4567"
                 class="
                   mt-2 w-full rounded-xl bg-[#f1f1ef] px-4 py-3.5 text-sm
                   font-normal text-[#20231f] placeholder-[#9a9d98] outline-none
                   transition focus:ring-2 focus:ring-[#f97316]
                 "
               />
+              <span class="mt-1 block text-[11px] font-normal text-[#777a75]">
+                Include your country code. Change +94 if your number is from another country.
+              </span>
             </label>
 
             <!-- Flight Number -->
