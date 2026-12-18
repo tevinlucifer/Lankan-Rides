@@ -7,14 +7,22 @@ const { app } = useRuntimeConfig()
 
 type PhoneCountry = {
   code: CountryCode
+  flag: string
   name: string
   callingCode: string
+}
+
+function getCountryFlag(countryCode: CountryCode) {
+  return String.fromCodePoint(
+    ...countryCode.toUpperCase().split('').map(letter => 127397 + letter.charCodeAt(0)),
+  )
 }
 
 const countryNames = new Intl.DisplayNames(['en'], { type: 'region' })
 const phoneCountries: PhoneCountry[] = getCountries()
   .map(code => ({
     code,
+    flag: getCountryFlag(code),
     name: countryNames.of(code) || code,
     callingCode: `+${getCountryCallingCode(code)}`,
   }))
@@ -308,13 +316,16 @@ async function submitBooking() {
                     :aria-expanded="isPhoneCountryDropdownOpen"
                     aria-haspopup="listbox"
                     class="
-                      flex w-[44%] max-w-48 min-w-0 items-center justify-between gap-2 rounded-xl
-                      bg-[#f1f1ef] px-3 py-3.5 text-sm font-normal text-[#20231f] outline-none
+                      flex w-24 shrink-0 items-center justify-between gap-1 rounded-xl
+                      bg-[#f1f1ef] px-2 py-3.5 text-sm font-normal text-[#20231f] outline-none
                       transition focus:ring-2 focus:ring-[#f97316]
                     "
                     @click="togglePhoneCountryDropdown"
                   >
-                    <span class="truncate">{{ selectedPhoneCountry.name }} ({{ selectedPhoneCountry.callingCode }})</span>
+                    <span class="flex items-center gap-1.5">
+                      <span aria-hidden="true" class="text-lg leading-none">{{ selectedPhoneCountry.flag }}</span>
+                      <span>{{ selectedPhoneCountry.callingCode }}</span>
+                    </span>
                     <svg aria-hidden="true" class="h-4 w-4 shrink-0 text-[#777a75]" viewBox="0 0 20 20" fill="none">
                       <path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
                     </svg>
@@ -359,7 +370,10 @@ async function submitBooking() {
                         "
                         @click="selectPhoneCountry(country)"
                       >
-                        <span>{{ country.name }}</span>
+                        <span class="flex items-center gap-2">
+                          <span aria-hidden="true" class="text-lg leading-none">{{ country.flag }}</span>
+                          <span>{{ country.name }}</span>
+                        </span>
                         <span class="ml-3 shrink-0 text-[#777a75]">{{ country.callingCode }}</span>
                       </button>
                     </li>
