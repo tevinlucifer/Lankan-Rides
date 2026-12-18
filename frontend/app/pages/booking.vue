@@ -7,22 +7,16 @@ const { app } = useRuntimeConfig()
 
 type PhoneCountry = {
   code: CountryCode
-  flag: string
+  flagCode: string
   name: string
   callingCode: string
-}
-
-function getCountryFlag(countryCode: CountryCode) {
-  return String.fromCodePoint(
-    ...countryCode.toUpperCase().split('').map(letter => 127397 + letter.charCodeAt(0)),
-  )
 }
 
 const countryNames = new Intl.DisplayNames(['en'], { type: 'region' })
 const phoneCountries: PhoneCountry[] = getCountries()
   .map(code => ({
     code,
-    flag: getCountryFlag(code),
+    flagCode: code === 'AC' || code === 'TA' ? 'sh' : code.toLowerCase(),
     name: countryNames.of(code) || code,
     callingCode: `+${getCountryCallingCode(code)}`,
   }))
@@ -323,7 +317,11 @@ async function submitBooking() {
                     @click="togglePhoneCountryDropdown"
                   >
                     <span class="flex items-center gap-1.5">
-                      <span aria-hidden="true" class="text-lg leading-none">{{ selectedPhoneCountry.flag }}</span>
+                      <span
+                        aria-hidden="true"
+                        class="fi text-lg"
+                        :class="`fi-${selectedPhoneCountry.flagCode}`"
+                      ></span>
                       <span>{{ selectedPhoneCountry.callingCode }}</span>
                     </span>
                     <svg aria-hidden="true" class="h-4 w-4 shrink-0 text-[#777a75]" viewBox="0 0 20 20" fill="none">
@@ -371,7 +369,11 @@ async function submitBooking() {
                         @click="selectPhoneCountry(country)"
                       >
                         <span class="flex items-center gap-2">
-                          <span aria-hidden="true" class="text-lg leading-none">{{ country.flag }}</span>
+                          <span
+                            aria-hidden="true"
+                            class="fi text-base"
+                            :class="`fi-${country.flagCode}`"
+                          ></span>
                           <span>{{ country.name }}</span>
                         </span>
                         <span class="ml-3 shrink-0 text-[#777a75]">{{ country.callingCode }}</span>
