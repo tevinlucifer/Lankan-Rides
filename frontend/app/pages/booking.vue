@@ -1,8 +1,28 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
+import { getCountries, getCountryCallingCode, type CountryCode } from 'libphonenumber-js'
 
 const { settings: websiteSettings, unavailable: settingsUnavailable } = await usePublicSettings()
 const { app } = useRuntimeConfig()
+
+type PhoneCountry = {
+  code: CountryCode
+  name: string
+  callingCode: string
+}
+
+const countryNames = new Intl.DisplayNames(['en'], { type: 'region' })
+const phoneCountries: PhoneCountry[] = getCountries()
+  .map(code => ({
+    code,
+    name: countryNames.of(code) || code,
+    callingCode: `+${getCountryCallingCode(code)}`,
+  }))
+  .sort((first, second) => first.name.localeCompare(second.name))
+const defaultPhoneCountry = phoneCountries.find(country => country.code === 'LK')
+if (!defaultPhoneCountry) {
+  throw new Error('The country calling-code list does not include Sri Lanka.')
+}
 
 const vehicleOptions = [
   { value: 'Sedan', label: 'Sedan (Long-Distance Comfort)' },
@@ -13,6 +33,31 @@ const vehicleOptions = [
 const availableVehicleOptions = computed(() =>
   vehicleOptions.filter(vehicle => websiteSettings.value.categories[vehicle.value]),
 )
+const selectedPhoneCountry = ref(defaultPhoneCountry)
+const phoneCountrySearch = ref('')
+const isPhoneCountryDropdownOpen = ref(false)
+const filteredPhoneCountries = computed(() => {
+  const query = phoneCountrySearch.value.trim().toLowerCase()
+  if (!query) return phoneCountries
+
+  const callingCodeQuery = query.replace(/^\+/, '')
+  return phoneCountries.filter(country =>
+    country.name.toLowerCase().includes(query)
+    || country.code.toLowerCase().includes(query)
+    || country.callingCode.includes(callingCodeQuery),
+  )
+})
+
+function togglePhoneCountryDropdown() {
+  isPhoneCountryDropdownOpen.value = !isPhoneCountryDropdownOpen.value
+  phoneCountrySearch.value = ''
+}
+
+function selectPhoneCountry(country: PhoneCountry) {
+  selectedPhoneCountry.value = country
+  isPhoneCountryDropdownOpen.value = false
+  phoneCountrySearch.value = ''
+}
 
 function publicAsset(path: string) {
   return `${app.baseURL}${path.replace(/^\/+/, '')}`
@@ -28,7 +73,7 @@ const form = reactive({
   vehicle: '',
   name: '',
   email: '',
-  phone: '+94 ',
+  phone: '',
   flight: '',
   nationality: '',
   notes: '',
@@ -114,7 +159,7 @@ async function submitBooking() {
         service: form.vehicle,
         name: form.name,
         email: form.email,
-        phone: form.phone,
+        phone: `${selectedPhoneCountry.value.callingCode} ${form.phone.trim()}`,
         ...(websiteSettings.value.flightRequired ? { flight: form.flight } : {}),
         ...(websiteSettings.value.nationalityRequired ? { nationality: form.nationality } : {}),
         ...(websiteSettings.value.passengerFieldRequired ? { passengers: form.adults + form.kids } : {}),
@@ -255,21 +300,75 @@ async function submitBooking() {
             <!-- Phone Number -->
             <label class="block text-xs font-medium text-[#3b3e3a]">
               Phone Number
-              <input
-                v-model="form.phone"
-                type="tel"
-                required
-                autocomplete="tel"
-                placeholder="+94 77 123 4567"
-                class="
-                  mt-2 w-full rounded-xl bg-[#f1f1ef] px-4 py-3.5 text-sm
-                  font-normal text-[#20231f] placeholder-[#9a9d98] outline-none
-                  transition focus:ring-2 focus:ring-[#f97316]
-                "
-              />
-              <span class="mt-1 block text-[11px] font-normal text-[#777a75]">
-                Include your country code. Change +94 if your number is from another country.
-              </span>
+              <div class="relative mt-2" @keydown.esc="isPhoneCountryDropdownOpen = false">
+                <div class="flex gap-2">
+                  <button
+                    type="button"
+                    :aria-label="`Select country calling code. ${selectedPhoneCountry.name} ${selectedPhoneCountry.callingCode}`"
+                    :aria-expanded="isPhoneCountryDropdownOpen"
+                    aria-haspopup="listbox"
+                    class="
+                      flex w-[44%] max-w-48 min-w-0 items-center justify-between gap-2 rounded-xl
+                      bg-[#f1f1ef] px-3 py-3.5 text-sm font-normal text-[#20231f] outline-none
+                      transition focus:ring-2 focus:ring-[#f97316]
+                    "
+                    @click="togglePhoneCountryDropdown"
+                  >
+                    <span class="truncate">{{ selectedPhoneCountry.name }} ({{ selectedPhoneCountry.callingCode }})</span>
+                    <svg aria-hidden="true" class="h-4 w-4 shrink-0 text-[#777a75]" viewBox="0 0 20 20" fill="none">
+                      <path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+                    </svg>
+                  </button>
+                  <input
+                    v-model="form.phone"
+                    type="tel"
+                    required
+                    autocomplete="tel-national"
+                    placeholder="Phone number"
+                    :aria-label="`Phone number for ${selectedPhoneCountry.name}`"
+                    class="
+                      min-w-0 flex-1 rounded-xl bg-[#f1f1ef] px-4 py-3.5 text-sm
+                      font-normal text-[#20231f] placeholder-[#9a9d98] outline-none
+                      transition focus:ring-2 focus:ring-[#f97316]
+                    "
+                  />
+                </div>
+                <div
+                  v-if="isPhoneCountryDropdownOpen"
+                  class="absolute left-0 top-full z-50 mt-2 w-full rounded-xl border border-[#eceae4] bg-white p-2 shadow-lg"
+                >
+                  <input
+                    v-model="phoneCountrySearch"
+                    type="search"
+                    aria-label="Search countries and calling codes"
+                    placeholder="Search country or code..."
+                    class="
+                      w-full rounded-lg bg-[#f1f1ef] px-3 py-2.5 text-sm text-[#20231f]
+                      placeholder-[#9a9d98] outline-none focus:ring-2 focus:ring-[#f97316]
+                    "
+                  />
+                  <ul role="listbox" aria-label="Countries and calling codes" class="mt-2 max-h-56 overflow-y-auto">
+                    <li v-for="country in filteredPhoneCountries" :key="country.code" role="presentation">
+                      <button
+                        type="button"
+                        role="option"
+                        :aria-selected="selectedPhoneCountry.code === country.code"
+                        class="
+                          flex w-full items-center justify-between rounded-lg px-3 py-2 text-left
+                          text-sm text-[#20231f] hover:bg-[#f1f1ef] focus:bg-[#f1f1ef] focus:outline-none
+                        "
+                        @click="selectPhoneCountry(country)"
+                      >
+                        <span>{{ country.name }}</span>
+                        <span class="ml-3 shrink-0 text-[#777a75]">{{ country.callingCode }}</span>
+                      </button>
+                    </li>
+                    <li v-if="filteredPhoneCountries.length === 0" class="px-3 py-2 text-sm text-[#777a75]">
+                      No countries match your search.
+                    </li>
+                  </ul>
+                </div>
+              </div>
             </label>
 
             <!-- Flight Number -->
